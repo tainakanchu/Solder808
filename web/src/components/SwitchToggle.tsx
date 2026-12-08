@@ -12,7 +12,7 @@ export function SwitchToggle({ slot, value, onToggle }: Props) {
       type="button"
       className="sw"
       aria-pressed={value === 1}
-      aria-label={`${c.name}／${c.alt.name}の切り替え（今は${cur.name}）`}
+      aria-label={`${c.name}／${c.alt.name}の切り替え（現在：${cur.name}）`}
       title={`${cur.name} → ${next.name} に切り替え`}
       onClick={onToggle}
     >

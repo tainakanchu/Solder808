@@ -8,8 +8,8 @@ export type Channel = Sound & { alt?: Sound }
 export const CHANNELS: Channel[] = [
   { code: 'BD', name: 'バスドラム' },
   { code: 'SD', name: 'スネア' },
-  { code: 'CH', name: '閉じハット' },
-  { code: 'OH', name: '開きハット' },
+  { code: 'CH', name: 'クローズハイハット' },
+  { code: 'OH', name: 'オープンハイハット' },
   { code: 'CP', name: 'クラップ', alt: { code: 'MA', name: 'マラカス' } },
   { code: 'CB', name: 'カウベル' },
   { code: 'LT', name: 'ロータム', alt: { code: 'LC', name: 'ローコンガ' } },

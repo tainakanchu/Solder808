@@ -19,7 +19,7 @@ export type Preset = {
 export const PRESETS: Preset[] = [
   {
     id: 'house',
-    name: '4 つ打ちハウス',
+    name: '4つ打ちハウス',
     bpm: 124,
     swing: 0.06,
     rows: {
@@ -163,7 +163,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'eightbeat',
-    name: '8 ビート',
+    name: '8ビート',
     bpm: 110,
     swing: 0,
     rows: {
