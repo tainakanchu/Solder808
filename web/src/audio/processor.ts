@@ -152,6 +152,10 @@ class Solder808Processor extends AudioWorkletProcessor {
         if (m.playing && !this.playing) {
           this.step = 0
           this.untilStep = 0
+          // Following a clock: the next tick is the downbeat, not wherever the count stopped.
+          this.tick = -1
+          this.queue = []
+          this.sppSet = false
         }
         if (!m.playing) this.rollLeft.fill(0)
         if (this.playing && !m.playing) this.joinable = false
@@ -193,6 +197,11 @@ class Solder808Processor extends AudioWorkletProcessor {
       this.playing = true
       this.sppSet = false
     } else if (kind === 'continue') {
+      // Resume at the song position if one came; without it the tick count is
+      // only where we last stopped, so start from the top like Start.
+      if (!this.sppSet) this.tick = -1
+      this.queue = []
+      this.rollLeft.fill(0)
       this.playing = true
       this.sppSet = false
     } else if (kind === 'stop') {
