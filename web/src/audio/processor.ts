@@ -197,11 +197,6 @@ class Solder808Processor extends AudioWorkletProcessor {
       this.playing = true
       this.sppSet = false
     } else if (kind === 'continue') {
-      // Resume at the song position if one came; without it the tick count is
-      // only where we last stopped, so start from the top like Start.
-      if (!this.sppSet) this.tick = -1
-      this.queue = []
-      this.rollLeft.fill(0)
       this.playing = true
       this.sppSet = false
     } else if (kind === 'stop') {
