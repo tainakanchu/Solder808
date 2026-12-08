@@ -42,9 +42,9 @@ export function PartsTable({ parts, onScale }: Props) {
           <tr>
             <th>部品</th>
             <th>種類</th>
-            <th>公称</th>
-            <th>この個体</th>
-            <th>ずれ</th>
+            <th>公称値</th>
+            <th>現在値</th>
+            <th>誤差</th>
             <th>倍率</th>
           </tr>
         </thead>
@@ -65,7 +65,7 @@ export function PartsTable({ parts, onScale }: Props) {
                 <td className="scale">
                   <input
                     type="range"
-                    aria-label={`${p.name} scale`}
+                    aria-label={`${p.name} の倍率`}
                     min={-2}
                     max={2}
                     step={0.05}
@@ -73,7 +73,7 @@ export function PartsTable({ parts, onScale }: Props) {
                     onInput={(e) => onScale(i, 2 ** Number(e.currentTarget.value))}
                   />
                   <span>×{p.scale.toFixed(2)}</span>
-                  {p.scale !== 1 && <button onClick={() => onScale(i, 1)}>戻す</button>}
+                  {p.scale !== 1 && <button onClick={() => onScale(i, 1)}>リセット</button>}
                 </td>
               </tr>
             )

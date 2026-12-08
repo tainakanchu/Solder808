@@ -33,7 +33,7 @@ export function StepGrid({ pattern, step, hit, keys, extraOpen, onToggleExtra, o
             type="button"
             className={`pad ${hit === s ? 'hit' : ''}`}
             onPointerDown={() => onTrigger(s)}
-            title={`${sound.name}を鳴らす（キー ${keys[s]}）`}
+            title={`${sound.name}を鳴らす（キー: ${keys[s]}）`}
           >
             <b>{sound.code}</b>
             <span>{sound.name}</span>
@@ -48,7 +48,7 @@ export function StepGrid({ pattern, step, hit, keys, extraOpen, onToggleExtra, o
             <button
               type="button"
               key={i}
-              aria-label={`${sound.name} ${bar + 1} 小節目 ${k + 1} 番目`}
+              aria-label={`${sound.name} ${bar + 1}小節目 ステップ${k + 1}`}
               className={`cell c${v} ${i === step ? 'now' : ''} ${k % 4 === 0 ? 'beat' : ''}`}
               onClick={(e) => onEdit(s, i, e.shiftKey)}
               onContextMenu={(e) => {
@@ -70,7 +70,7 @@ export function StepGrid({ pattern, step, hit, keys, extraOpen, onToggleExtra, o
       className={`row group-head ${extraOpen ? 'open' : ''}`}
       aria-expanded={extraOpen}
       onClick={onToggleExtra}
-      title={extraOpen ? `${GROUP_NAME}の行をたたむ` : `${extraNames.join('・')}の行を表示`}
+      title={extraOpen ? `${GROUP_NAME}の行を折りたたむ` : `${extraNames.join('・')}の行を表示`}
     >
       <span className="label">
         <span className="chev" aria-hidden="true">
@@ -86,7 +86,7 @@ export function StepGrid({ pattern, step, hit, keys, extraOpen, onToggleExtra, o
           const on = EXTRA_SLOTS.some((s) => pattern.vel[s][i] > 0)
           return <span key={k} className={`peek ${on ? 'on' : ''} ${i === step ? 'now' : ''}`} aria-hidden="true" />
         })}
-      {extraOpen && <span className="hint">たたむ</span>}
+      {extraOpen && <span className="hint">折りたたむ</span>}
     </button>
   )
 
@@ -94,7 +94,7 @@ export function StepGrid({ pattern, step, hit, keys, extraOpen, onToggleExtra, o
     <div className="grid">
       {Array.from({ length: bars }, (_, bar) => (
         <div className={`bar bar${bar + 1}`} key={bar}>
-          {bars > 1 && <div className="bar-label">{bar + 1} 小節目</div>}
+          {bars > 1 && <div className="bar-label">{bar + 1}小節目</div>}
           {SLOTS.map((_, s) => s)
             .filter((s) => s < EXTRA_FROM)
             .map((s) => row(bar, s))}

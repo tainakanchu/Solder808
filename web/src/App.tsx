@@ -612,7 +612,7 @@ export default function App() {
     </div>
   )
 
-  const loadNote = [oversample === 1 && '軽量', load.peakLoad >= 0 && `瞬間 ${Math.round(load.peakLoad * 100)}%`]
+  const loadNote = [oversample === 1 && '軽量', load.peakLoad >= 0 && `ピーク ${Math.round(load.peakLoad * 100)}%`]
     .filter(Boolean)
     .join('・')
 
@@ -622,12 +622,12 @@ export default function App() {
         <h1>Solder808</h1>
         {shared && (
           <button className="primary shared" onClick={startShared} disabled={status === 'loading'}>
-            共有されたビートを再生
+            共有されたパターンを再生
           </button>
         )}
         {presetCards(false)}
         <button className="ghost" onClick={startBlank} disabled={status === 'loading'}>
-          空のパターン
+          空のパターンで始める
         </button>
         {status === 'loading' && <p className="lead">起動中…</p>}
         {status === 'error' && <p className="error">{error}</p>}
@@ -643,7 +643,7 @@ export default function App() {
         <div className="unit-card">
           <strong>{unit.name}</strong>
           <span className="unit-meta">
-            経年 {unit.age} 年・{unit.temp} °C・#{unit.seed}
+            経年 {unit.age}年・{unit.temp}°C・#{unit.seed}
           </span>
         </div>
         <div className="top-actions">
@@ -657,7 +657,7 @@ export default function App() {
       <section className="seq">
         <div className="transport">
           <button className="primary play" onClick={() => setPlaying((p) => !p)}>
-            {playing ? '■ 止める' : '▶ 再生'}
+            {playing ? '■ 停止' : '▶ 再生'}
           </button>
           <button onClick={onArrange}>アレンジ{variant > 0 ? ` #${variant}` : ''}</button>
           {following ? (
@@ -669,7 +669,7 @@ export default function App() {
             <label className="sync">
               同期
               <select value={syncInput} onChange={(e) => void onSyncChange(e.currentTarget.value)}>
-                <option value="internal">内部</option>
+                <option value="internal">内部クロック</option>
                 {midiInputs === null ? (
                   <option value="request">MIDI クロック</option>
                 ) : midiInputs === 'denied' ? (
@@ -691,7 +691,7 @@ export default function App() {
             </label>
           )}
           <Knob
-            label="跳ね"
+            label="スイング"
             value={swing}
             min={0}
             max={0.3}
@@ -708,7 +708,7 @@ export default function App() {
                 className={pattern.length === n * STEPS ? 'active' : ''}
                 onClick={() => setPattern((p) => ({ ...p, length: n * STEPS }))}
               >
-                {n} 小節
+                {n}小節
               </button>
             ))}
           </div>
@@ -727,18 +727,18 @@ export default function App() {
           )}
           {status === 'ready' && ctxState !== 'running' && (
             <span className="stopped">
-              {ctxState === 'stalled' ? '音の計算が止まっています' : `音の出力が止まりました（${ctxState}）`}
-              <button onClick={() => void engineRef.current?.ctx.resume()}>音を再開</button>
+              {ctxState === 'stalled' ? 'オーディオ処理が停止しています' : `音声出力が停止しました（${ctxState}）`}
+              <button onClick={() => void engineRef.current?.ctx.resume()}>再開</button>
             </span>
           )}
           {crash && (
             <span className="stopped" title={crash}>
-              計算エラーから復帰しました
+              音声処理のエラーから復帰しました
               <button onClick={() => setCrash('')}>閉じる</button>
             </span>
           )}
           {pattern.length > STEPS && (
-            <button onClick={() => setPattern(copyBar1ToBar2)}>1 小節目を 2 小節目に写す</button>
+            <button onClick={() => setPattern(copyBar1ToBar2)}>1小節目を2小節目にコピー</button>
           )}
         </div>
         <StepGrid
@@ -772,7 +772,7 @@ export default function App() {
         })}
         <div className="voice extra-voices">
           <h2>タム・リム・シンバル</h2>
-          <div className="voice-tabs" role="tablist" aria-label="つまみを出す音">
+          <div className="voice-tabs" role="tablist" aria-label="パラメータを表示する音色">
             {EXTRA_SLOTS.map((s) => (
               <button
                 type="button"
@@ -798,14 +798,14 @@ export default function App() {
         <summary>詳細設定</summary>
         <div className="unit-controls">
           <label>
-            シード
+            シード値
             <input
               type="number"
               value={unit.seed}
               min={0}
               onInput={(e) => {
                 const seed = Number(e.currentTarget.value) | 0
-                setUnit((u) => ({ ...u, seed, name: `手動で選んだ個体 #${seed}` }))
+                setUnit((u) => ({ ...u, seed, name: `手動設定 #${seed}` }))
               }}
             />
           </label>
@@ -815,8 +815,8 @@ export default function App() {
             min={0}
             max={50}
             step={1}
-            format={(v) => `${v} 年`}
-            onChange={(age) => setUnit((u) => ({ ...u, age, name: '手動で調整した個体' }))}
+            format={(v) => `${v}年`}
+            onChange={(age) => setUnit((u) => ({ ...u, age, name: '手動調整の個体' }))}
           />
           <Knob
             label="温度"
@@ -824,10 +824,10 @@ export default function App() {
             min={0}
             max={45}
             step={1}
-            format={(v) => `${v} °C`}
-            onChange={(temp) => setUnit((u) => ({ ...u, temp, name: '手動で調整した個体' }))}
+            format={(v) => `${v}°C`}
+            onChange={(temp) => setUnit((u) => ({ ...u, temp, name: '手動調整の個体' }))}
           />
-          <button onClick={() => setUnit(DEFAULT_UNIT)}>工場出荷に戻す</button>
+          <button onClick={() => setUnit(DEFAULT_UNIT)}>工場出荷状態に戻す</button>
           <label>
             出力バッファ
             <select
@@ -852,11 +852,11 @@ export default function App() {
               className="quality"
               value={quality}
               disabled={oversample === 0}
-              title={oversample === 0 ? 'この音の計算エンジンでは切り替えられません' : undefined}
+              title={oversample === 0 ? 'このオーディオエンジンでは切り替えられません' : undefined}
               onChange={(e) => chooseQuality(e.currentTarget.value as Quality)}
             >
-              <option value="auto">{autoLight ? '自動（いまは軽量）' : '自動（おすすめ）'}</option>
-              <option value="high">高品質（2 倍オーバーサンプル）</option>
+              <option value="auto">{autoLight ? '自動（現在：軽量）' : '自動（おすすめ）'}</option>
+              <option value="high">高品質（2倍オーバーサンプリング）</option>
               <option value="light">軽量</option>
             </select>
           </label>
@@ -872,7 +872,7 @@ export default function App() {
           </button>
         </div>
         {(parts[partsVoice]?.length ?? 0) === 0 && (
-          <p className="voice-note">この音色の部品は、音の計算エンジンが対応すると表示されます。</p>
+          <p className="voice-note">この音色の部品データは、現在のオーディオエンジンでは利用できません。</p>
         )}
         <PartsTable
           parts={parts[partsVoice] ?? []}
