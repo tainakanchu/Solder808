@@ -55,13 +55,34 @@ function knobsFor(preset: Preset): number[][] {
 const shared = decodeShare(window.location.hash)
 const sharedPattern = shared && parsePattern(shared.rows, shared.sw, shared.length)
 
+// If storage is unavailable, reads use defaults and writes are best-effort.
+function readStorage(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function writeStorage(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // Continue without persisting the change.
+  }
+}
+
+function removeStorage(key: string): void {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    // Continue without clearing the stored value.
+  }
+}
+
 const EXTRA_KEY = 'solder808.extraRows'
 function savedExtraOpen(): boolean {
-  try {
-    return localStorage.getItem(EXTRA_KEY) === 'open'
-  } catch {
-    return false
-  }
+  return readStorage(EXTRA_KEY) === 'open'
 }
 
 /** First added channel the pattern plays, for the knob card to show. */
@@ -71,12 +92,8 @@ function firstExtra(p: Pattern) {
 
 const LATENCY_KEY = 'solder808.latency'
 function savedLatency(): LatencyMode {
-  try {
-    const v = localStorage.getItem(LATENCY_KEY)
-    if (v === 'interactive' || v === 'balanced' || v === 'playback') return v
-  } catch {
-    // Storage unavailable (private mode etc.): use the default.
-  }
+  const v = readStorage(LATENCY_KEY)
+  if (v === 'interactive' || v === 'balanced' || v === 'playback') return v
   return 'interactive'
 }
 
@@ -84,12 +101,8 @@ function savedLatency(): LatencyMode {
 type Quality = 'auto' | 'high' | 'light'
 const QUALITY_KEY = 'solder808.quality'
 function savedQuality(): Quality {
-  try {
-    const v = localStorage.getItem(QUALITY_KEY)
-    if (v === 'auto' || v === 'high' || v === 'light') return v
-  } catch {
-    // Storage unavailable: use the default.
-  }
+  const v = readStorage(QUALITY_KEY)
+  if (v === 'auto' || v === 'high' || v === 'light') return v
   return 'auto'
 }
 // Auto quality steps down when AUTO_HOT of the last AUTO_WINDOW stats reports (0.5 s each)
@@ -101,11 +114,7 @@ const AUTO_HOT = 3
 // Remembers an automatic step-down so slow devices start light next time.
 const AUTO_LIGHT_KEY = 'solder808.autoLight'
 function savedAutoLight(): boolean {
-  try {
-    return localStorage.getItem(AUTO_LIGHT_KEY) === '1'
-  } catch {
-    return false
-  }
+  return readStorage(AUTO_LIGHT_KEY) === '1'
 }
 // Load right after starting, a reset, a quality change or returning to the tab is not representative.
 const SETTLE_MS = 1000
@@ -198,29 +207,17 @@ export default function App() {
     hotReportsRef.current = recent
     if (recent.filter(Boolean).length < AUTO_HOT) return
     hotReportsRef.current = []
-    try {
-      localStorage.setItem(AUTO_LIGHT_KEY, '1')
-    } catch {
-      // Without storage the step-down lasts until reload.
-    }
+    writeStorage(AUTO_LIGHT_KEY, '1')
     liveRef.current = { ...live, autoLight: true }
     setAutoLight(true)
     setLightNotice(true)
   }
 
   const chooseQuality = (q: Quality) => {
-    try {
-      localStorage.setItem(QUALITY_KEY, q)
-    } catch {
-      // Without storage the choice lasts until reload.
-    }
+    writeStorage(QUALITY_KEY, q)
     // Choosing 自動 again gives the device a fresh chance at 2x.
     if (q === 'auto') {
-      try {
-        localStorage.removeItem(AUTO_LIGHT_KEY)
-      } catch {
-        // Nothing stored to clear.
-      }
+      removeStorage(AUTO_LIGHT_KEY)
       setAutoLight(false)
     }
     setQuality(q)
@@ -291,11 +288,7 @@ export default function App() {
 
   const toggleExtra = () =>
     setExtraOpen((open) => {
-      try {
-        localStorage.setItem(EXTRA_KEY, open ? 'closed' : 'open')
-      } catch {
-        // Without storage the choice lasts until reload.
-      }
+      writeStorage(EXTRA_KEY, open ? 'closed' : 'open')
       return !open
     })
 
@@ -833,11 +826,7 @@ export default function App() {
             <select
               value={latencyMode}
               onChange={(e) => {
-                try {
-                  localStorage.setItem(LATENCY_KEY, e.currentTarget.value)
-                } catch {
-                  // Without storage the choice cannot survive the reload.
-                }
+                writeStorage(LATENCY_KEY, e.currentTarget.value)
                 window.location.reload()
               }}
             >
